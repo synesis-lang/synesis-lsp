@@ -1,8 +1,14 @@
 # synesis-lsp
 
-**Real-time validation and language intelligence for Synesis projects.**
+**Language intelligence and real-time diagnostics for Synesis.**
 
-A Language Server Protocol (LSP) implementation that brings the full power of the Synesis compiler into VS Code and any LSP-compatible editor — diagnostics, hover, completion, semantic tokens, relation graphs, and more.
+[Synesis](https://synesis-lang.org) is an open declarative language for knowledge produced by people or by AI: you declare your project's rules, and the compiler checks every representation against them and produces traceable structures for analysis, graphs and AI applications.
+
+synesis-lsp brings the compiler into the editor through the Language Server Protocol: the same
+diagnostics the compiler gives, as you type, plus hover, completion, go-to-definition, rename,
+semantic highlighting and relation views, in VS Code (through the
+[Synesis Explorer](https://github.com/synesis-lang/synesis-vscode) extension) and in any
+LSP-compatible editor.
 
 [![PyPI version](https://img.shields.io/pypi/v/synesis-lsp)](https://pypi.org/project/synesis-lsp/)
 [![Python 3.10+](https://img.shields.io/pypi/pyversions/synesis-lsp)](https://pypi.org/project/synesis-lsp/)
@@ -229,6 +235,23 @@ synesis-lsp/
 ## Intellectual Genealogy
 
 `synesis-lsp` is part of the Synesis ecosystem. The compiler and language it serves are the formal culmination of a research and development trajectory spanning more than a decade. See the [compiler README](https://github.com/synesis-lang/synesis#intellectual-genealogy) and the project's [NOTICE file](https://github.com/synesis-lang/synesis/blob/main/NOTICE) for the full intellectual genealogy and copyright notices for predecessor works.
+
+---
+
+## Synesis ecosystem
+
+| Module | Role | Repository |
+|---|---|---|
+| Compiler | Validates a project against its template and exports the knowledge | [synesis](https://github.com/synesis-lang/synesis) |
+| Coder | Method-guided AI extraction; agents drive it over MCP | [synesis-coder](https://github.com/synesis-lang/synesis-coder) |
+| Skill | The assistant: teaches the language and runs a project with you, in Claude or OpenCode | [synesis-skill](https://github.com/synesis-lang/synesis-skill) |
+| Graph | Materializes the knowledge in graph databases for queries, metrics and AI agents | [synesis-graph](https://github.com/synesis-lang/synesis-graph) |
+| Explorer | VS Code extension: editing, validation, conceptual navigation, relation views | [synesis-vscode](https://github.com/synesis-lang/synesis-vscode) |
+| **LSP** ← you are here | Language server: the compiler's diagnostics in any editor | [synesis-lsp](https://github.com/synesis-lang/synesis-lsp) |
+| Help | Offline language reference for people and agents | [synesis-help](https://github.com/synesis-lang/synesis-help) |
+| Zotero | Sources, highlights and notes enter the project | [zotero-synesis-export](https://github.com/synesis-lang/zotero-synesis-export) |
+
+Website: [synesis-lang.org](https://synesis-lang.org) · Documentation: [English](https://synesis-lang.org/en/) · [Português](https://synesis-lang.org/pt/) · Examples: [case-studies](https://github.com/synesis-lang/case-studies)
 
 ---
 
