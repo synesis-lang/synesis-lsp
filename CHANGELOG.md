@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — cor dos valores com o compilador 0.18
+
+- Com `synesis` 0.18, o valor de um campo com nome de keyword (`memo:`, `code:`, `chain:`,
+  `description:`, `text:`, `date:`) ficava sem cor no editor, e a cadeia perdia as cores de
+  código, seta e relação. O lexer do compilador passou a entregar esse trecho como `COLON_TEXT`
+  em vez de `CONCEPT_NAME`; o LSP agora trata os dois do mesmo modo, e o piso continua
+  `synesis>=0.16.0`.
+
 ## [0.25.1] - 2026-11-23
 
 ### Alterado — piso do compilador
