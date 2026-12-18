@@ -113,6 +113,11 @@ _TERMINAL_TYPES: Dict[str, int] = {
     "NUMBER": _TK_STRING,
 }
 
+# O mesmo trecho com nome diferente conforme a versão do compilador. Até o 0.17, o
+# valor de um campo cujo nome colide com keyword (`memo: valor`) vinha como
+# CONCEPT_NAME(': valor'); desde o 0.18 vem como COLON_TEXT(': valor').
+_TERMINAL_ALIASES: Dict[str, str] = {"COLON_TEXT": "CONCEPT_NAME"}
+
 # Tokens estruturais do Indenter — não representam texto do usuário.
 _CONTROL_TERMINALS: frozenset[str] = frozenset({"NEWLINE", "_INDENT", "_DEDENT"})
 
@@ -263,7 +268,7 @@ def _extract_tokens(source: str, re_relation: re.Pattern) -> List[RawToken]:
             prev_kw = tok.type
             continue
 
-        terminal = tok.type
+        terminal = _TERMINAL_ALIASES.get(tok.type, tok.type)
         nxt = lex[i + 1] if i + 1 < len(lex) else None
 
         # Blocos de texto livre: só a forma de BLOCO abre escopo.

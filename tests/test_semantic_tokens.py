@@ -274,6 +274,18 @@ def test_valor_de_memo_consistente_com_note():
     assert memo == note == ["string"]
 
 
+@pytest.mark.parametrize("campo", ["memo", "code", "text", "date", "description"])
+def test_valor_de_campo_que_colide_tem_cor_em_qualquer_compilador(campo):
+    """
+    Regressão com o synesis 0.18: o terminal do valor mudou de CONCEPT_NAME para
+    COLON_TEXT e o valor desses campos ficava sem cor. O ':' não faz parte dele.
+    """
+    src = f"ITEM @x\n    {campo}: 12:30 horas\nEND ITEM\n"
+    assert [(t[1], t[3]) for t in tokens_de(src)][2:4] == [
+        ("property", campo), ("string", "12:30 horas"),
+    ]
+
+
 # ------------------------------------------------------------- chains
 
 def test_chain_decomposta():
