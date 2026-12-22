@@ -33,6 +33,13 @@ except ImportError:
     _RE_SOURCE = re.compile(r"^\s*SOURCE\s+@([\w._-]+)", re.MULTILINE)
     _RE_ITEM = re.compile(r"^\s*ITEM\s+@([\w._-]+)", re.MULTILINE)
 
+# Cabeçalho `ITEM @ref AS rotulo` (SEP-0004): grupo 1 = AS, grupo 2 = rótulo. O lexer
+# devolve `@ref AS rotulo` inteiro num TEXT_LINE. Só casa na coluna 1: indentada, a linha
+# "item @ref AS ..." pode ser texto de um campo.
+RE_ITEM_LABEL = re.compile(
+    r"^ITEM\s*@[\w.-]+\s+(AS)(?:\s+([^\s#]+))?(?=[\s#]|$)", re.IGNORECASE
+)
+
 # Delimitadores usados para achar o FIM real de um bloco (ver _find_block_end).
 _RE_BLOCK_END = re.compile(r"^(\s*)END\s+(SOURCE|ITEM)\b", re.IGNORECASE)
 _RE_BLOCK_START = re.compile(r"^(\s*)(SOURCE|ITEM)\s+@", re.IGNORECASE)
