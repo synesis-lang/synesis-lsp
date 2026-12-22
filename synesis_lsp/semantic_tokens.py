@@ -13,7 +13,7 @@ Propósito:
 Mapeamento de tokens Synesis → LSP:
     Terminais KW_* de bloco/campo                      → Keyword (declaration)
     KW_PROJECT/TEMPLATE/INCLUDE/BIBLIOGRAPHY/ANNOTATIONS→ Namespace
-    BIBREF, @bibref                                    → Variable
+    BIBREF, @bibref, rótulo de `ITEM @ref AS rótulo`   → Variable
     FIELD_NAME, nome_campo:                            → Property
     TEXT_LINE, STRING (valores e texto livre)          → String
     CONCEPT_NAME, códigos ontológicos                  → EnumMember
@@ -43,6 +43,8 @@ from lsprotocol.types import (
     SemanticTokenTypes,
 )
 from synesis import LexToken, lex_tokens
+
+from synesis_lsp.blocks import RE_ITEM_LABEL
 
 logger = logging.getLogger(__name__)
 
@@ -254,6 +256,7 @@ def _extract_tokens(source: str, re_relation: re.Pattern) -> List[RawToken]:
     """Converte o fluxo de tokens do lexer em tokens semânticos posicionais."""
     tokens: List[RawToken] = []
     lex = [t for t in lex_tokens(source) if t.type not in _CONTROL_TERMINALS]
+    source_lines = source.split("\n")  # como o lexer conta as linhas
 
     # Modifier de texto livre: ativado ao entrar em GUIDELINES/DESCRIPTION em
     # forma de BLOCO e desativado no END correspondente. O lexer já garante que
@@ -340,6 +343,9 @@ def _extract_tokens(source: str, re_relation: re.Pattern) -> List[RawToken]:
         elif terminal == "TEXT_LINE" and free_text_depth > 0:
             modifier = _MOD_MODIFICATION
 
+        if terminal == "TEXT_LINE" and prev_kw == "KW_ITEM":
+            _append_item_label(line, source_lines[line], tokens)
+
         # Tokens opacos precisam de refino antes de virar um token único
         if _refine_opaque_tokens(
             tok, terminal, prev_kw, nxt, line, col, tokens, re_relation
@@ -385,6 +391,16 @@ def _extract_tokens(source: str, re_relation: re.Pattern) -> List[RawToken]:
 
     _append_comment_tokens(source, tokens)
     return tokens
+
+
+def _append_item_label(line: int, text: str, tokens: List[RawToken]) -> None:
+    """Emite `AS` (keyword) e o rótulo (variable, como o @bibref) de `ITEM @ref AS rotulo`."""
+    m = RE_ITEM_LABEL.match(text)
+    if not m:
+        return
+    tokens.append((line, m.start(1), len(m.group(1)), _TK_KEYWORD, _MOD_DECLARATION))
+    if m.group(2):
+        tokens.append((line, m.start(2), len(m.group(2)), _TK_VARIABLE, 0))
 
 
 def _append_comment_tokens(source: str, tokens: List[RawToken]) -> None:

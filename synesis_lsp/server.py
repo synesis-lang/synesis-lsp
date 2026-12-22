@@ -1798,6 +1798,20 @@ _CROSS_FILE_CODES = frozenset({
     "SYNESIS_E090",  # UndefinedCodesSummary — resumo no .synp (checkCodes desligado)
 })
 
+#: DuplicateItemLabel — mesmo rótulo (`ITEM @ref AS rotulo`) em dois ITEMs da fonte.
+#: Fora de `_CROSS_FILE_CODES` porque tem duas origens: repetido no mesmo arquivo, o
+#: per-file já o aponta no buffer, e o do projeto, mais antigo, ficaria na tela depois
+#: de corrigido. Só o repetido entre arquivos depende da compilação do projeto.
+_DUPLICATE_ITEM_LABEL = "SYNESIS_E180"
+
+
+def _is_cross_file(error) -> bool:
+    """True se só a compilação do projeto detecta este erro do compilador."""
+    code = getattr(error, "CODE", None)
+    if code == _DUPLICATE_ITEM_LABEL:
+        return bool(error.first_location.file != error.location.file)
+    return code in _CROSS_FILE_CODES
+
 
 def _diagnostic_key(diagnostic) -> tuple:
     """Identidade de um diagnóstico, para deduplicação.
@@ -1816,7 +1830,7 @@ def _merge_project_diagnostics(
     """
     Acrescenta aos diagnósticos per-file os erros cross-file deste arquivo.
 
-    Só as classes de `_CROSS_FILE_CODES` são mescladas, e a severidade de
+    Só os erros aceitos por `_is_cross_file` são mesclados, e a severidade de
     origem é preservada — `SourceWithoutItems` é warning no compilador, e
     promovê-lo a erro seria mais severo do que o próprio compilador considera.
 
@@ -1834,10 +1848,17 @@ def _merge_project_diagnostics(
         if validation_result is None:
             return diagnostics
 
+        from synesis.ast.results import ValidationResult
+
         from synesis_lsp.converters import group_diagnostics_by_file
 
+        cross_file = ValidationResult()
+        for errors in (validation_result.errors, validation_result.warnings, validation_result.info):
+            for error in filter(_is_cross_file, errors):
+                cross_file.add(error)
+
         workspace_root = getattr(cached, "workspace_root", None)
-        by_file = group_diagnostics_by_file(validation_result, workspace_root)
+        by_file = group_diagnostics_by_file(cross_file, workspace_root)
 
         project_diagnostics = by_file.get(uri)
         if not project_diagnostics:
@@ -1846,8 +1867,6 @@ def _merge_project_diagnostics(
         seen = {_diagnostic_key(d) for d in diagnostics}
         merged = list(diagnostics)
         for diagnostic in project_diagnostics:
-            if getattr(diagnostic, "code", None) not in _CROSS_FILE_CODES:
-                continue
             key = _diagnostic_key(diagnostic)
             if key in seen:
                 continue
