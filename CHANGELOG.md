@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — rótulo do ITEM, `ITEM @ref AS rótulo` (SEP-0004)
+
+- O arquivo aberto mostra o rótulo de ITEM repetido em outro arquivo (`SYNESIS_E180`), e o erro
+  sai quando o outro arquivo é corrigido e o projeto é recarregado. O repetido no mesmo arquivo
+  já aparecia e continua vindo da validação do texto aberto. O E180 existe a partir do
+  compilador que aceita `AS`; o piso continua `synesis>=0.16.0`.
+- Cor no cabeçalho do ITEM: `AS` como keyword e o rótulo como variable, igual ao `@bibref`.
+  `AS` no texto de um campo não muda de cor.
+- Com o cursor no rótulo de ITEM, renomear, ir para a definição e buscar referências não agem
+  mais sobre um conceito da ontologia que tenha o mesmo nome.
+
 ### Fixed — cor dos valores com o compilador 0.18
 
 - Com `synesis` 0.18, o valor de um campo com nome de keyword (`memo:`, `code:`, `chain:`,

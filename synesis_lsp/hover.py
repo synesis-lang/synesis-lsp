@@ -27,6 +27,8 @@ from typing import Optional
 from lsprotocol.types import Hover, MarkupContent, MarkupKind, Position
 from synesis.ast.normalize import normalize_code as _normalize_code
 
+from synesis_lsp.blocks import RE_ITEM_LABEL
+
 logger = logging.getLogger(__name__)
 
 # Caracteres válidos em palavras Synesis (bibrefs, campos, códigos)
@@ -293,6 +295,12 @@ def _get_word_at_position(line: str, character: int) -> Optional[str]:
 
     # Verifica se o cursor está sobre um caractere válido
     if not _WORD_CHARS.match(line[character]):
+        return None
+
+    # Rótulo de ITEM não é conceito: com um conceito de mesmo nome na ontologia,
+    # renomear o rótulo renomearia o conceito no projeto inteiro.
+    item_label = RE_ITEM_LABEL.match(line)
+    if item_label and item_label.start(1) <= character < item_label.end():
         return None
 
     # Expande para a esquerda
